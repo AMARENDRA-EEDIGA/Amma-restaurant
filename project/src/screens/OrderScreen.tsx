@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import type { CartLine, MenuItem } from '../types';
+import { useEffect, useState } from 'react';
+import type { CartLine, Category, MenuItem } from '../types';
 import { rupees } from '../lib/format';
 import { Minus, Plus, ShoppingBag } from 'lucide-react';
 
 interface Props {
+  categories: Category[];
   items: MenuItem[];
   cart: CartLine[];
   onAdd: (item: MenuItem) => void;
@@ -11,12 +12,17 @@ interface Props {
   onViewCart: () => void;
 }
 
-export default function OrderScreen({ items, cart, onAdd, onRemove, onViewCart }: Props) {
+export default function OrderScreen({ categories, items, cart, onAdd, onRemove, onViewCart }: Props) {
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
 
-  const categories = Array.from(new Set(items.map((i) => i.categoryId)));
   const shown = selectedCat ? items.filter((i) => i.categoryId === selectedCat) : items;
-  const catName = (id: string) => items.find((i) => i.categoryId === id)?.name ?? id;
+  const catName = (id: string) => categories.find((category) => category.id === id)?.name ?? id;
+
+  useEffect(() => {
+    if (selectedCat && !categories.some((category) => category.id === selectedCat)) {
+      setSelectedCat(null);
+    }
+  }, [categories, selectedCat]);
 
   const cartCount = cart.reduce((s, l) => s + l.qty, 0);
   const cartTotal = cart.reduce((s, l) => s + l.qty * l.price, 0);
@@ -36,17 +42,17 @@ export default function OrderScreen({ items, cart, onAdd, onRemove, onViewCart }
         >
           All
         </button>
-        {categories.map((c) => (
+        {categories.map((category) => (
           <button
-            key={c}
-            onClick={() => setSelectedCat(c)}
+            key={category.id}
+            onClick={() => setSelectedCat(category.id)}
             className={`px-5 py-3 rounded-xl text-base font-semibold whitespace-nowrap transition-all active:scale-95 ${
-              selectedCat === c
+              selectedCat === category.id
                 ? 'bg-emerald-600 text-white shadow'
                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            {catName(c)}
+            {catName(category.id)}
           </button>
         ))}
       </div>

@@ -117,6 +117,7 @@ function App() {
       <main className="flex-1 overflow-hidden">
         {screen === 'order' && (
           <OrderScreen
+            categories={categories}
             items={items}
             cart={cart}
             onAdd={addItemToCart}
