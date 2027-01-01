@@ -1,9 +1,11 @@
-import type { CartLine } from '../types';
-import { rupees } from '../lib/format';
-import { ArrowRight, Minus, Plus, Trash2 } from 'lucide-react';
+import type { CartLine, OrderType, ShopSettings } from '../types';
+import { rupees, takeawayCharge } from '../lib/format';
+import { ArrowRight, Minus, Plus, Trash2, Utensils } from 'lucide-react';
 
 interface Props {
   cart: CartLine[];
+  settings: ShopSettings;
+  orderType: OrderType;
   onInc: (line: CartLine) => void;
   onDec: (line: CartLine) => void;
   onRemoveLine: (line: CartLine) => void;
@@ -11,19 +13,24 @@ interface Props {
   onProceed: () => void;
 }
 
-export default function CartScreen({ cart, onInc, onDec, onRemoveLine, onBack, onProceed }: Props) {
-  const total = cart.reduce((s, l) => s + l.qty * l.price, 0);
+export default function CartScreen({
+  cart, settings, orderType, onInc, onDec, onRemoveLine, onBack, onProceed,
+}: Props) {
+  const subtotal = cart.reduce((s, l) => s + l.qty * l.price, 0);
+  const charge = orderType === 'Takeaway'
+    ? takeawayCharge(subtotal, settings.takeawayChargeType, settings.takeawayChargeValue)
+    : 0;
+  const total = subtotal + charge;
 
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
-        {cart.length === 0 && (
-          <p className="text-center text-gray-400 mt-16 text-lg">Cart is empty</p>
-        )}
+        {cart.length === 0 && <p className="text-center text-gray-400 mt-16 text-lg">Cart is empty</p>}
         {cart.map((l) => (
-          <div key={l.itemId} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex items-center justify-between gap-3">
+          <div key={l.key} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold text-gray-900 truncate">{l.name}</p>
+              {l.variantName !== 'Regular' && <p className="text-sm text-gray-500">{l.variantName}</p>}
               <p className="text-sm text-gray-500">{rupees(l.price)} each</p>
               <p className="text-emerald-700 font-bold mt-1">{rupees(l.qty * l.price)}</p>
             </div>
@@ -57,9 +64,22 @@ export default function CartScreen({ cart, onInc, onDec, onRemoveLine, onBack, o
       </div>
 
       <div className="p-4 bg-white border-t border-gray-200 space-y-3">
+        <div className="flex justify-between text-base text-gray-600">
+          <span>Subtotal</span>
+          <span>{rupees(subtotal)}</span>
+        </div>
+        {charge > 0 && (
+          <div className="flex justify-between text-base text-gray-600">
+            <span>Takeaway charge</span>
+            <span>{rupees(charge)}</span>
+          </div>
+        )}
         <div className="flex justify-between text-xl font-bold">
           <span>Grand Total</span>
           <span className="text-emerald-700">{rupees(total)}</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          <Utensils size={16} /> {orderType}
         </div>
         <div className="flex gap-3">
           <button

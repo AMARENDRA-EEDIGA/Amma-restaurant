@@ -60,3 +60,16 @@ export function uid(): string {
 export function sanitizeText(value: string): string {
   return value.replace(/[<>&"']/g, '').trim();
 }
+
+export function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+export function takeawayCharge(
+  subtotal: number,
+  chargeType: 'flat' | 'percent',
+  chargeValue: number,
+): number {
+  if (chargeValue <= 0) return 0;
+  return round2(chargeType === 'percent' ? (subtotal * chargeValue) / 100 : chargeValue);
+}

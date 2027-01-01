@@ -3,22 +3,32 @@ export interface Category {
   name: string;
 }
 
-export interface MenuItem {
+export interface Variant {
   id: string;
   name: string;
   price: number;
-  categoryId: string;
   available: boolean;
 }
 
-export interface CartLine {
-  itemId: string;
+export interface MenuItem {
+  id: string;
   name: string;
+  categoryId: string;
+  available: boolean;
+  variants: Variant[];
+}
+
+export interface CartLine {
+  key: string;
+  itemId: string;
+  variantId: string;
+  name: string;
+  variantName: string;
   price: number;
   qty: number;
 }
 
-export type PaymentType = 'Cash' | 'UPI';
+export type OrderType = 'Dine-in' | 'Takeaway';
 
 export interface Order {
   id: string;
@@ -26,18 +36,26 @@ export interface Order {
   tokenCode: string;
   dateISO: string;
   lines: CartLine[];
+  orderType: OrderType;
+  subtotal: number;
+  takeawayCharge: number;
   total: number;
-  paymentType: PaymentType;
+  paymentMethod: string;
 }
 
-export interface ShopSettings {
+export interface PrinterProfile {
+  id: string;
   name: string;
   paperWidth: 58 | 80;
 }
 
-export interface DaySummary {
-  total: number;
-  cash: number;
-  upi: number;
-  orderCount: number;
+export interface ShopSettings {
+  name: string;
+  printers: PrinterProfile[];
+  activePrinterId: string;
+  paymentMethods: string[];
+  dineInEnabled: boolean;
+  takeawayEnabled: boolean;
+  takeawayChargeType: 'flat' | 'percent';
+  takeawayChargeValue: number;
 }
